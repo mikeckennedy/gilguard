@@ -223,3 +223,6 @@ __marimo__/
 
 # Great Docs build output
 great-docs/
+/docs-source/_quarto/
+/docs-source/_site/
+/docs-source/.cache/

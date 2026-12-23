@@ -1,7 +1,8 @@
 """Build the docs site into ./site.
 
-Runs Great Docs, copies its output (great-docs/_site, which is ignored) to ./site,
-and points every image at the hosted copies so ./site carries no image files of its own.
+Runs the latest Great Docs on the sources in docs-source/, copies its output
+(docs-source/_site, which is ignored) to ./site, and points every image at the hosted
+copies so ./site carries no image files of its own.
 
 Great Docs only accepts a local file for the navbar logo (it copies it and builds
 the favicons from it), so the HTML is rewritten after the build.
@@ -10,8 +11,9 @@ Great Docs imports the package to write llms-full.txt, and skips the file quietl
 when it can't. gilguard is installed into the build environment for that, with
 GILGUARD_ACTION=off because the build runs on a standard (GIL) interpreter.
 
-Usage:
-    python scripts/build_docs.py
+Run it with a GitHub token; without one the anonymous API rate limit can silently cost
+the site its version badge:
+    GH_TOKEN=$(gh auth token) python3 scripts/build_docs.py
 """
 
 from __future__ import annotations
@@ -24,7 +26,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BUILD = ROOT / 'great-docs' / '_site'
+BUILD = ROOT / 'docs-source' / '_site'
 SITE = ROOT / 'site'
 
 CDN = 'https://mkennedy-shared.nyc3.digitaloceanspaces.com/github'
@@ -49,7 +51,20 @@ def _rewrite(html: str) -> str:
 
 def main() -> int:
     env = {**os.environ, 'GILGUARD_ACTION': 'off'}
-    subprocess.run(['uvx', '--with-editable', str(ROOT), 'great-docs', 'build'], cwd=ROOT, check=True, env=env)
+    cmd = [
+        'uvx',
+        '--python',
+        '3.14',
+        '--from',
+        'great-docs@latest',
+        '--with-editable',
+        str(ROOT),
+        'great-docs',
+        'build',
+        '--config',
+        'docs-source/great-docs.yml',
+    ]
+    subprocess.run(cmd, cwd=ROOT, check=True, env=env)
 
     if SITE.exists():
         shutil.rmtree(SITE)

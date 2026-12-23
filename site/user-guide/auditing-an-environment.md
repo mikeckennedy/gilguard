@@ -4,8 +4,7 @@ Inside a single process, gilguard gets exactly one confession. It catches the fi
 
 The scanner gets you the whole list. It gives every installed package its own fresh interpreter, with gilguard loaded first, so no package can hide behind the one that went before it, and reports what each one did.
 
-
-# Run it
+## Run it
 
 ``` bash
 python -m gilguard
@@ -24,8 +23,7 @@ Each `GIL` line gives the package you'd import, the extension module that flips 
 
 With no arguments it checks every top-level module of every installed distribution. It skips private names (starting with `_`) and packaging tools such as `pip`, `setuptools` and `wheel`.
 
-
-# Check specific modules
+## Check specific modules
 
 Pass module names to check just those:
 
@@ -35,8 +33,7 @@ python -m gilguard numpy pandas lxml
 
 That's quicker than a full scan, and it's how you'd re-check one package after an upgrade to see if the fix took.
 
-
-# Scan before you switch
+## Scan before you switch
 
 You don't need a free-threaded venv to run the scan, and your project doesn't need to be on 3.14 yet. uv can stand up a throwaway free-threaded environment with your project's dependencies in it, add gilguard, and run the scanner there, leaving your real venv alone:
 
@@ -59,8 +56,7 @@ uv run --isolated --python 3.14t --with gilguard python -m gilguard
 
 A dependency with no free-threaded wheel and a source build that fails will stop uv before the scan starts. That's a readiness answer of its own, just delivered by uv rather than gilguard.
 
-
-# Options
+## Options
 
 | Option | What it does |
 |----|----|
@@ -69,8 +65,7 @@ A dependency with no free-threaded wheel and a source build that fails will stop
 | `-j N`, `--jobs N` | How many modules to check at once. It defaults to your CPU count. |
 | `--strict` | Exit 1 when a module fails to import or times out, not only when one re-enables the GIL. |
 
-
-# JSON output
+## JSON output
 
 `--json` returns one entry per module. `status` is `ok`, `gil` or `error`. A `gil` entry includes the full [report](reading-the-report.md), and an `error` entry includes the message:
 
@@ -93,8 +88,7 @@ A dependency with no free-threaded wheel and a source build that fails will stop
 }
 ```
 
-
-# Exit codes
+## Exit codes
 
 | Code | Meaning |
 |----|----|
@@ -104,8 +98,7 @@ A dependency with no free-threaded wheel and a source build that fails will stop
 
 Because it exits 1 on any offender, the scan works as a CI gate without extra scripting. Use `--strict` in CI if a module that couldn't be checked should fail the build rather than pass quietly. [Tests and CI](tests-and-ci.md) has an example.
 
-
-# What it can't see
+## What it can't see
 
 The scan only imports each top-level package. Some packages are shy about their extension modules and load them later, on first use of a feature, and those won't show up. Running your test suite with gilguard active (see [Tests and CI](tests-and-ci.md)) catches those, as long as your tests exercise the code that loads them.
 

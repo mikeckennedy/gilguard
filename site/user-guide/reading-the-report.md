@@ -2,8 +2,7 @@
 
 Every [GILEnabledError](../reference/GILEnabledError.md#gilguard.GILEnabledError) carries a [GILReport](../reference/GILReport.md#gilguard.GILReport). The exception message is the report rendered as text, and `exc.report` is the same thing as data. Think of it as a case file: six lines, each answering a question you would otherwise be asking a debugger at the worst possible moment.
 
-
-# The import report
+## The import report
 
 This is the one you'll see most. An import just turned the GIL on, and gilguard caught it in the act:
 
@@ -19,7 +18,6 @@ gilguard.GILEnabledError: Importing 'gilneeder._speedups' re-enabled the GIL.
 ```
 
 Here's what each line tells you, top to bottom:
-
 
 Module  
 The extension module that doesn't declare free-threading support. This is the thing that actually flipped the GIL, and it's usually a private helper you've never typed.
@@ -39,13 +37,11 @@ The import statement where the chain started, usually in your own code. This is 
 Imported by  
 The statement that loaded the offending module, usually inside the package. It's left out when it's the same line as "Your code".
 
-
 If gilguard can't match the module to an installed distribution (it's on `sys.path` from a source checkout, say), the Distribution line says so.
 
 After the details, the report lists your options: upgrade to a release with free-threaded wheels, drop or replace the package, or, if you've confirmed it's thread-safe, run with `PYTHON_GIL=0` to keep the GIL off anyway. [Fixing what it finds](fixing-an-offender.md) walks through each of those, and what to do when the extension is your own.
 
-
-# Two other reasons
+## Two other reasons
 
 The GIL can also be on before gilguard gets a chance to watch. The report changes shape for those, since there's no import to point at.
 
@@ -74,8 +70,7 @@ If that list is empty, something ran before your code did. A `sitecustomize` mod
 
 **It's a standard build.** The GIL is always on, so gilguard raises with the interpreter path and a pointer to `GILGUARD_ACTION=off`.
 
-
-# Using the report in code
+## Using the report in code
 
 The same fields are on `exc.report`, and [as_dict()](../reference/GILReport.md#gilguard.GILReport.as_dict) gives you something you can serialize:
 
@@ -111,7 +106,6 @@ except gilguard.GILEnabledError as e:
 >
 > Catching [GILEnabledError](../reference/GILEnabledError.md#gilguard.GILEnabledError) doesn't put anything back. The GIL is on for the rest of the process either way. Catch it to log or report, then let it go.
 
-
-# Only the first one
+## Only the first one
 
 gilguard reports the first import that turns the GIL on and stays quiet after that. Once it's on, later imports can't turn it on again, so there's nothing more to catch in that process. One process, one confession. To find every offender, use [`python -m gilguard`](auditing-an-environment.md), which gives each package its own interpreter.

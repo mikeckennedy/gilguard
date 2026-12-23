@@ -2,8 +2,7 @@
 
 gilguard has one dial: what to do when the GIL comes on. You set it with an environment variable or in code.
 
-
-# GILGUARD_ACTION
+## GILGUARD_ACTION
 
 | Value | What happens |
 |----|----|
@@ -17,20 +16,17 @@ GILGUARD_ACTION=warn python app.py
 
 The value isn't case sensitive. Anything other than those three raises `ValueError` when gilguard is imported, so a typo fails fast instead of quietly turning the guard off.
 
-
-## When to use warn
+### When to use warn
 
 `warn` suits a first pass over an existing app. Every report lands in your logs, nothing goes down, and once the list is empty you switch to `raise` so it stays empty. The warning is a [GILGuardWarning](../reference/GILGuardWarning.md#gilguard.GILGuardWarning), a `RuntimeWarning` subclass, so your existing warning filters and logging capture it like any other.
 
 Remember that in warn mode the program keeps running with the GIL on. It's a way to find problems, not a way to live with them.
 
-
-## When to use off
+### When to use off
 
 `off` is for running the same code on a standard GIL build, where gilguard would otherwise raise because the GIL is always on. Set it in the environments that use a standard build and leave it unset where you run free-threaded.
 
-
-# In code
+## In code
 
 [install()](../reference/install.md#gilguard.install) takes the same values and wins over the environment variable:
 
@@ -51,16 +47,14 @@ import legacy_thing  # unguarded
 gilguard.install()
 ```
 
-
-# PYTHON_GIL
+## PYTHON_GIL
 
 CPython's own `PYTHON_GIL` environment variable (or `-X gil=`) takes priority over everything above:
 
 - `PYTHON_GIL=0` keeps the GIL off no matter what gets imported. Nothing ever flips, so gilguard never fires. Use it only for extensions you've checked are thread-safe even though they don't declare it.
 - `PYTHON_GIL=1` forces the GIL on from the start. gilguard sees that when it's imported and reports it as the cause.
 
-
-# Helpers
+## Helpers
 
 Two small functions are handy whether or not the guard is installed:
 

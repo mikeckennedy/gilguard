@@ -138,4 +138,4 @@ python -m pytest
 
 The fixtures are two tiny C extensions: one without `Py_mod_gil` (re-enables the GIL) and one that declares `Py_MOD_GIL_NOT_USED`.
 
-The docs site is built with [Great Docs](https://posit-dev.github.io/great-docs/) (needs [Quarto](https://quarto.org)). The source is `great-docs.yml`, `index.qmd`, and `user_guide/`. Build it with `python scripts/build_docs.py`, which writes the finished site to `site/` and points its images at the hosted copies. Publish the contents of `site/` to `https://mkennedy.codes/docs/gilguard/`. Use `uvx great-docs preview` for a local preview while writing.
+The docs site is built with [Great Docs](https://posit-dev.github.io/great-docs/) (needs [Quarto](https://quarto.org)). The source is in `docs-source/`: `great-docs.yml`, `index.qmd`, and `user_guide/`. Build it with `python scripts/build_docs.py`, which runs the latest Great Docs with `uvx`, writes the finished site to `site/` and points its images at the hosted copies. Publish the contents of `site/` to `https://mkennedy.codes/docs/gilguard/`. Use `uvx great-docs preview --config docs-source/great-docs.yml` for a local preview while writing.

@@ -1,7 +1,6 @@
 # Getting started
 
-
-# The problem gilguard solves
+## The problem gilguard solves
 
 Think of a free-threaded build (the `t` builds: `3.13t`, `3.14t`, `3.15t`) as running on a contract. The interpreter agrees to run without the global interpreter lock, so threads can execute Python code at the same time. In return, every extension module that loads has to sign: a C extension declares that it's safe without the GIL by setting the `Py_mod_gil` slot. The first module that loads without a signature voids the contract for everyone. CPython plays safe and switches the GIL back on for the whole process, for the rest of its life.
 
@@ -16,8 +15,7 @@ That's easy to miss in a busy log, and it names only the extension module, not t
 
 gilguard makes that moment loud, immediate, and specific.
 
-
-# Install
+## Install
 
 ``` bash
 uv pip install gilguard
@@ -38,8 +36,7 @@ uv run --isolated --python 3.14t --with gilguard python -m gilguard
 
 [Auditing an environment](auditing-an-environment.md#scan-before-you-switch) explains the flags and the one case that needs a different form.
 
-
-# Make it the first import
+## Make it the first import
 
 ``` python
 import gilguard  # must be first
@@ -56,8 +53,7 @@ It has to come first for the same reason a tripwire goes across the doorway: gil
 >
 > Put it at the top of whatever module starts your process: `main.py`, the module your ASGI server loads, `manage.py`, or `__main__.py`. For tests, see [Tests and CI](tests-and-ci.md). There's a better spot than `conftest.py`.
 
-
-# Try it
+## Try it
 
 The fastest way to find out what's lurking in your environment is the scanner:
 
@@ -73,8 +69,7 @@ GIL    gilneeder                via gilneeder._speedups  [gilneeder 1.2.0]
 
 Each package gets imported in its own interpreter, so one offender can't hide the rest. [Auditing an environment](auditing-an-environment.md) covers the options.
 
-
-# On a standard build
+## On a standard build
 
 On a regular GIL build there's nothing to guard. The GIL is on, it has always been on, and gilguard says so by raising:
 

@@ -8,9 +8,11 @@ This is the API documentation for the gilguard library.
 What gilguard raises or warns with, and the report that comes with it.
 
 
-GILEnabledError(report: 'GILReport')
+GILEnabledError(report: GILReport)
 
 The GIL was enabled on a free-threaded interpreter.
+
+::: {.doc-text}
 
 The message is the formatted report, and the structured version is on
 `report`.
@@ -23,19 +25,26 @@ GIL on. Catch `gilguard.GILEnabledError` by name if you really mean to.
 It is raised in the thread that ran the import. In a worker thread, that
 thread dies but the rest of the process keeps running with the GIL on.
 Install a `threading.excepthook` if you want any flip to end the program.
+:::
 
-Parameters
-----------
-report
-    The details of what turned the GIL on.
+## Parameters {.doc-parameters}
 
-Attributes
-----------
-report : GILReport
-    The same report, for code that wants the data rather than the text.
+::: {.doc-definition-items}
+<code>[report]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [GILReport]{.doc-parameter-annotation}</code>
 
-Examples
---------
+:   The details of what turned the GIL on.
+:::
+
+## Attributes {.doc-attributes}
+
+::: {.doc-definition-items}
+<code>[report]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [GILReport]{.doc-parameter-annotation}</code>
+
+:   The same report, for code that wants the data rather than the text.
+:::
+
+## Examples {.doc-examples}
+
 Catching it is for logging, not for recovering. The GIL stays on either way,
 so re-raise:
 
@@ -49,49 +58,73 @@ except gilguard.GILEnabledError as e:
     raise
 ```
 
-GILReport(reason: 'str', module: 'str | None' = None, origin: 'str | None' = None, distribution: 'str | None' = None, version: 'str | None' = None, chain: 'list[str]' = <factory>, imported_by: 'str | None' = None, your_code: 'str | None' = None, gil_flag: 'int | None' = None, suspects: 'list[str]' = <factory>) -> None
+GILReport(reason: str, module: str | None = None, origin: str | None = None, distribution: str | None = None, version: str | None = None, chain: list[str] = list(), imported_by: str | None = None, your_code: str | None = None, gil_flag: int | None = None, suspects: list[str] = list())
 
 Everything gilguard knows about why the GIL is on.
+
+::: {.doc-text}
 
 You get one of these as `GILEnabledError.report`. Which fields are filled in
 depends on `reason`: an import flip fills in the module details, while the
 other two reasons only describe the interpreter.
+:::
 
-Attributes
-----------
-reason
-    What happened. `"import"` means an import turned the GIL on.
+## Attributes {.doc-attributes}
+
+::: {.doc-definition-items}
+<code>[reason]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str]{.doc-parameter-annotation}</code>
+
+:   What happened. `"import"` means an import turned the GIL on.
     `"already-enabled"` means it was on before gilguard was imported.
     `"gil-build"` means this is a standard build, where the GIL is always on.
-module
-    Full name of the extension module that turned the GIL on, such as
+
+<code>[module]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str | None]{.doc-parameter-annotation}</code>
+
+:   Full name of the extension module that turned the GIL on, such as
     `"gilneeder._speedups"`.
-origin
-    Path to that module's file, usually a `.so` or `.pyd`.
-distribution
-    Name of the installed distribution that shipped the module, if gilguard
+
+<code>[origin]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str | None]{.doc-parameter-annotation}</code>
+
+:   Path to that module's file, usually a `.so` or `.pyd`.
+
+<code>[distribution]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str | None]{.doc-parameter-annotation}</code>
+
+:   Name of the installed distribution that shipped the module, if gilguard
     can find one.
-version
-    Version of that distribution.
-chain
-    Module names from the first import down to the offender, outermost first.
+
+<code>[version]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str | None]{.doc-parameter-annotation}</code>
+
+:   Version of that distribution.
+
+<code>[chain]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [list[str]]{.doc-parameter-annotation}</code>
+
+:   Module names from the first import down to the offender, outermost first.
     `["pandas", "pandas._libs", "pandas._libs.lib"]` reads as "pandas imported
     pandas._libs, which imported pandas._libs.lib".
-imported_by
-    `file:line` of the innermost import statement, the one that loaded the
-    offending module. This is usually inside the package itself.
-your_code
-    `file:line` of the outermost import statement, where the chain started.
-    This is usually your code.
-gil_flag
-    The value of `sys.flags.gil`: `1` when `PYTHON_GIL=1` or `-X gil=1` forced
-    the GIL on, `0` when it was forced off, `None` when neither was set.
-suspects
-    For `"already-enabled"`, the third-party extension modules that were
-    already loaded. One of them turned the GIL on.
 
-Examples
---------
+<code>[imported_by]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str | None]{.doc-parameter-annotation}</code>
+
+:   `file:line` of the innermost import statement, the one that loaded the
+    offending module. This is usually inside the package itself.
+
+<code>[your_code]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str | None]{.doc-parameter-annotation}</code>
+
+:   `file:line` of the outermost import statement, where the chain started.
+    This is usually your code.
+
+<code>[gil_flag]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [int | None]{.doc-parameter-annotation}</code>
+
+:   The value of `sys.flags.gil`: `1` when `PYTHON_GIL=1` or `-X gil=1` forced
+    the GIL on, `0` when it was forced off, `None` when neither was set.
+
+<code>[suspects]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [list[str]]{.doc-parameter-annotation}</code>
+
+:   For `"already-enabled"`, the third-party extension modules that were
+    already loaded. One of them turned the GIL on.
+:::
+
+## Examples {.doc-examples}
+
 Log the report as JSON and let the error carry on:
 
 ```python
@@ -105,13 +138,46 @@ except gilguard.GILEnabledError as e:
     raise
 ```
 
-GILGuardWarning
+as_dict(self) -> dict
+
+Return the report as a plain dict, ready for `json.dumps()`.
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [dict]{.doc-parameter-annotation}</code>
+
+:   One key per attribute, with the same names.
+:::
+
+format(self) -> str
+
+Render the report as the human-readable text gilguard prints.
+
+::: {.doc-text}
+
+This is the same text you see in the `GILEnabledError` message and the
+`GILGuardWarning`.
+:::
+
+## Returns {.doc-returns}
+
+::: {.doc-definition-items}
+<code> [str]{.doc-parameter-annotation}</code>
+
+:   A multi-line description of what happened and how to fix it.
+:::
+
+GILGuardWarning()
 
 Emitted instead of raising when the action is `warn`.
+
+::: {.doc-text}
 
 The warning message is the same formatted report that `GILEnabledError`
 carries. It subclasses `RuntimeWarning`, so you can filter it, log it or
 capture it like any other warning.
+:::
 
 
 ## Turning the guard on and off
@@ -119,33 +185,44 @@ capture it like any other warning.
 `import gilguard` calls install() for you. Use these to choose the action in code or to stop guarding.
 
 
-install(action: 'str | None' = None) -> 'None'
+install(action: str | None = None) -> None
 
 Start guarding imports.
+
+::: {.doc-text}
 
 `import gilguard` calls this for you, so you only need it to choose the
 action in code, or to start guarding again after `uninstall()`.
 
 Before it starts guarding, it checks the interpreter. On a standard build,
 or if the GIL is already on, it reports that straight away instead.
+:::
 
-Parameters
-----------
-action
-    `"raise"` to raise `GILEnabledError`, `"warn"` to emit `GILGuardWarning`
+## Parameters {.doc-parameters}
+
+::: {.doc-definition-items}
+<code>[action]{.doc-parameter-name}[:]{.doc-parameter-annotation-sep} [str | None]{.doc-parameter-annotation} [=]{.doc-parameter-default-sep .op} [None]{.doc-parameter-default}</code>
+
+:   `"raise"` to raise `GILEnabledError`, `"warn"` to emit `GILGuardWarning`
     and keep running, or `"off"` to do nothing. `None` reads the
     `GILGUARD_ACTION` environment variable and falls back to `"raise"`.
+:::
 
-Raises
-------
-ValueError
-    If the action is not one of `raise`, `warn` or `off`.
-GILEnabledError
-    If the action is `raise` and the interpreter is a standard build, or the
+## Raises {.doc-raises}
+
+::: {.doc-definition-items}
+<code> [ValueError]{.doc-parameter-annotation}</code>
+
+:   If the action is not one of `raise`, `warn` or `off`.
+
+<code> [GILEnabledError]{.doc-parameter-annotation}</code>
+
+:   If the action is `raise` and the interpreter is a standard build, or the
     GIL is already enabled.
+:::
 
-Examples
---------
+## Examples {.doc-examples}
+
 Switch to warn mode in code instead of through the environment. The hook is
 already installed, so this only changes what it does:
 
@@ -158,16 +235,19 @@ gilguard.install(action='warn')
 `install(action='off')` on an installed guard removes it, the same as
 `uninstall()`.
 
-uninstall() -> 'None'
+uninstall() -> None
 
 Stop guarding imports.
+
+::: {.doc-text}
 
 This removes gilguard's import hook and restores `warnings.showwarning`. Later
 imports can turn the GIL on without a report. Call `install()` to start
 guarding again.
+:::
 
-Examples
---------
+## Examples {.doc-examples}
+
 ```python
 import gilguard
 
@@ -183,21 +263,27 @@ gilguard.install()
 Small helpers you can use with or without the guard installed.
 
 
-is_free_threaded_build() -> 'bool'
+is_free_threaded_build() -> bool
 
 Check whether this interpreter is a free-threaded build.
+
+::: {.doc-text}
 
 A free-threaded build is one compiled with `--disable-gil`, usually installed
 as `python3.13t`, `python3.14t` and so on. This says nothing about whether the
 GIL is on right now; use `gil_enabled()` for that.
+:::
 
-Returns
--------
-bool
-    `True` on a free-threaded build, `False` on a standard build.
+## Returns {.doc-returns}
 
-Examples
---------
+::: {.doc-definition-items}
+<code> [bool]{.doc-parameter-annotation}</code>
+
+:   `True` on a free-threaded build, `False` on a standard build.
+:::
+
+## Examples {.doc-examples}
+
 ```python
 import gilguard
 
@@ -205,20 +291,26 @@ if not gilguard.is_free_threaded_build():
     print('threads will not run Python code in parallel here')
 ```
 
-gil_enabled() -> 'bool'
+gil_enabled() -> bool
 
 Check whether the GIL is enabled in this process right now.
 
+::: {.doc-text}
+
 On a free-threaded build this starts out `False` and flips to `True` for good
 once something turns the GIL back on. On a standard build it is always `True`.
+:::
 
-Returns
--------
-bool
-    `True` if the GIL is currently enabled.
+## Returns {.doc-returns}
 
-Examples
---------
+::: {.doc-definition-items}
+<code> [bool]{.doc-parameter-annotation}</code>
+
+:   `True` if the GIL is currently enabled.
+:::
+
+## Examples {.doc-examples}
+
 A free-threaded build can still have the GIL on. That is the case gilguard
 exists for, and this is how to check for it by hand:
 
@@ -228,6 +320,7 @@ import gilguard
 assert gilguard.is_free_threaded_build()
 assert not gilguard.gil_enabled(), 'something already turned the GIL on'
 ```
+
 
 
 ----------------------------------------------------------------------
