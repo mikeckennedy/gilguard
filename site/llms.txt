@@ -24,3 +24,27 @@
 
 - [is_free_threaded_build](https://mkennedy.codes/docs/gilguard/reference/is_free_threaded_build.html): Check whether this interpreter is a free-threaded build
 - [gil_enabled](https://mkennedy.codes/docs/gilguard/reference/gil_enabled.html): Check whether the GIL is enabled in this process right now
+
+### User Guide
+
+#### Get started
+
+- [Getting started](https://mkennedy.codes/docs/gilguard/user-guide/getting-started.html)
+- [Reading the report](https://mkennedy.codes/docs/gilguard/user-guide/reading-the-report.html)
+- [Fixing what it finds](https://mkennedy.codes/docs/gilguard/user-guide/fixing-an-offender.html)
+
+#### Using gilguard
+
+- [Configuration](https://mkennedy.codes/docs/gilguard/user-guide/configuration.html)
+- [Auditing an environment](https://mkennedy.codes/docs/gilguard/user-guide/auditing-an-environment.html)
+- [Tests and CI](https://mkennedy.codes/docs/gilguard/user-guide/tests-and-ci.html)
+
+#### Under the hood
+
+- [How it works](https://mkennedy.codes/docs/gilguard/user-guide/how-it-works.html)
+- [FAQ](https://mkennedy.codes/docs/gilguard/user-guide/faq.html)
+
+### Agent Skill and Full Context
+
+- [Agent Skill (SKILL.md)](https://mkennedy.codes/docs/gilguard/skill.md): how to use the package, in one page for AI agents
+- [Full Documentation (llms-full.txt)](https://mkennedy.codes/docs/gilguard/llms-full.txt): the API reference and guide in one file

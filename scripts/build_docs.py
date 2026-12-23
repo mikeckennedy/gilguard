@@ -49,6 +49,51 @@ def _rewrite(html: str) -> str:
     return NAVBAR_LOGO.sub(repl, html)
 
 
+def append_user_guide(site: Path) -> int:
+    """Add the user guide, the skill and llms-full.txt to llms.txt; return the number of guide pages.
+
+    Great Docs (0.18.0) lists only the API reference there. The pages, their order and their titles come
+    from the sidebar it generated. Finding none is an error: the sidebar's format has changed.
+    """
+    llms = site / 'llms.txt'
+    text = llms.read_text(encoding='utf-8')
+    if '### User Guide' in text:
+        raise SystemExit('Great Docs now writes the user guide into llms.txt itself: remove append_user_guide()')
+    config = (ROOT / 'docs-source' / 'great-docs.yml').read_text(encoding='utf-8')
+    site_url = re.search(r'(?m)^site_url:\s*["\']?([^"\'\s]+)', config)
+    if site_url is None:
+        raise SystemExit('llms.txt: great-docs.yml has no site_url, so there is no address to link the guide to')
+    base = site_url[1]
+    quarto = (ROOT / 'docs-source' / '_quarto' / 'default' / '_quarto.yml').read_text(encoding='utf-8')
+    guide = re.search(r'(?ms)^ *- id: user-guide\n(.*?)(?=^ *- id: |\Z)', quarto)
+
+    pages = 0
+    loose: list[str] = []  # pages outside any section, such as the guide's index
+    sections: list[str] = []
+    section_indent = None
+    entry = re.compile(r'^( *)- (?:section: (.+)|text: (.+)\n +href: (user-guide/\S+)\.qmd)$', re.MULTILINE)
+    for m in entry.finditer(guide.group(1) if guide else ''):
+        indent = len(m[1])
+        title = (m[2] or m[3]).strip('"\'')
+        if m[2]:
+            section_indent = indent
+            sections += ['', f'#### {title}', '']
+            continue
+        inside = section_indent is not None and indent > section_indent
+        (sections if inside else loose).append(f'- [{title}]({base}{m[4]}.html)')
+        pages += 1
+    if pages == 0:
+        raise SystemExit('llms.txt: no user guide pages found in the generated _quarto.yml; its format has changed')
+
+    lines = ['### User Guide', *([''] if loose else []), *loose, *sections, '', '### Agent Skill and Full Context', '']
+    lines.append(f'- [Agent Skill (SKILL.md)]({base}skill.md): how to use the package, in one page for AI agents')
+    lines.append(
+        f'- [Full Documentation (llms-full.txt)]({base}llms-full.txt): the API reference and guide in one file'
+    )
+    llms.write_text(text.rstrip() + '\n\n' + '\n'.join(lines) + '\n', encoding='utf-8')
+    return pages
+
+
 def main() -> int:
     env = {**os.environ, 'GILGUARD_ACTION': 'off'}
     cmd = [
@@ -65,6 +110,8 @@ def main() -> int:
         'docs-source/great-docs.yml',
     ]
     subprocess.run(cmd, cwd=ROOT, check=True, env=env)
+
+    print(f'llms.txt: added {append_user_guide(BUILD)} user guide pages')
 
     if SITE.exists():
         shutil.rmtree(SITE)
